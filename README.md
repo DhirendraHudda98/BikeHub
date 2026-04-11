@@ -1,5 +1,19 @@
 # BikeHub - Premium Bike Showroom E-Commerce Platform
 
+## 🚀 Live Deployment
+
+**App is LIVE and ready to use!**
+
+| Component | URL | Status |
+|-----------|-----|--------|
+| **Frontend** | https://bike-hub-gamma.vercel.app | ✅ Live |
+| **Backend API** | https://bikehub-iqnj.onrender.com/api | ✅ Live |
+| **Repository** | https://github.com/DhirendraHudda98/BikeHub | ✅ GitHub |
+
+**Try it now:** https://bike-hub-gamma.vercel.app 🎉
+
+---
+
 #### Option 1: Using Vercel Dashboard (Recommended)
 
 1. **Push to GitHub**
