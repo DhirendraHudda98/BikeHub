@@ -28,8 +28,11 @@ app.use(helmet());
 app.use(cors({
   origin: [
     process.env.CLIENT_URL || 'http://localhost:3000',
+    'http://localhost:3000',
     'http://localhost:5173', // Vite React dev server
     'http://localhost:5000',
+    'https://bike-hub-gamma.vercel.app', // Vercel frontend
+    'https://*.vercel.app', // Any Vercel deployment
   ],
   credentials: true,
 }));
