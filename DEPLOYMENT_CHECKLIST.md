@@ -33,7 +33,7 @@ https://vercel.com/dashboard
 ### Step 4: Add Environment Variables
 In Vercel Settings → Environment Variables, add:
 ```
-VITE_API_URL=https://your-railway-backend.railway.app/api
+VITE_API_URL=https://bikehub-api.onrender.com/api
 ```
 
 ### Step 5: Deploy
@@ -45,25 +45,28 @@ VITE_API_URL=https://your-railway-backend.railway.app/api
 
 ---
 
-## 🛠️ Deploy Backend to Railway - 5 Minutes
+## 🛠️ Deploy Backend to Render - 5 Minutes
 
-### Step 1: Go to Railway
+### Step 1: Go to Render
 ```
-https://railway.app
+https://render.com
 ```
 
-### Step 2: Create New Project
-- Click "New Project"
-- Select "Deploy from GitHub repo"
-- Authorize and select your BikeHub repository
+### Step 2: Create New Web Service
+- Click "New Project" → "Web Service"
+- Authorize GitHub
+- Select: **BikeHub** repository
+- Choose branch: `main`
 
-### Step 3: Configure
-- **Root directory**: `server/`
-- **Build command**: Auto-detected
-- **Start command**: Auto-detected
+### Step 3: Configure Service
+- **Name**: bikehub-api
+- **Environment**: Node
+- **Root Directory**: `server/`
+- **Build Command**: `npm install`
+- **Start Command**: `npm start`
 
 ### Step 4: Add Environment Variables
-Click "Add Variable" for each:
+Click "Add Environment Variable" for each:
 
 ```
 MONGODB_URI=mongodb+srv://bikehub_user:YOUR_PASSWORD@cluster.mongodb.net/bikehub?retryWrites=true&w=majority
@@ -72,16 +75,17 @@ JWT_SECRET=your_super_secure_minimum_32_character_secret_key_here
 
 NODE_ENV=production
 
-CORS_ORIGIN=https://your-vercel-frontend.vercel.app
+CLIENT_URL=https://your-vercel-frontend.vercel.app
 
 PORT=5000
 ```
 
 ### Step 5: Deploy
-- Railway automatically deploys
+- Click "Deploy" button
+- Wait for build to complete (~3-5 minutes)
 - Your backend is LIVE! 🎉
 
-**Your Backend URL**: Copy from Railway dashboard (Format: `https://your-railway-app.railway.app`)
+**Your Backend URL**: Copy from Render dashboard (Format: `https://bikehub-api.onrender.com`)
 
 ---
 

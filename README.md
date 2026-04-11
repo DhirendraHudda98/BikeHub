@@ -172,57 +172,53 @@ vercel
 # Follow prompts and select your project settings
 ```
 
-### Deploy Backend to Heroku
+### Deploy Backend to Render
 
-#### Complete Heroku Deployment
+#### Complete Render Deployment
 
-1. **Install Heroku CLI**
+1. **Create MongoDB Atlas (FREE)**
    ```bash
-   # Windows: Download from https://devcenter.heroku.com/articles/heroku-cli
-   # macOS: brew tap heroku/brew && brew install heroku
-   # Linux: curl https://cli-assets.heroku.com/install.sh | sh
-   
-   heroku --version  # Verify installation
+   # Go to: https://www.mongodb.com/cloud/atlas
+   # Create free M0 cluster
+   # Create user: bikehub_user
+   # Whitelist: "Allow Access from Anywhere"
+   # Get connection string
    ```
 
-2. **Login to Heroku**
+2. **Create Render Account**
    ```bash
-   heroku login
+   # Go to: https://render.com
+   # Sign up with GitHub (recommended)
+   # Authorize BikeHub repository access
    ```
 
-3. **Create Heroku App**
-   ```bash
-   heroku create your-bikehub-api
-   ```
+3. **Create Web Service**
+   - New → Web Service
+   - Select BikeHub repository
+   - Set root directory: `server/`
+   - Build command: `npm install`
+   - Start command: `npm start`
 
-4. **Set MongoDB & Config Variables**
+4. **Add Environment Variables**
    ```bash
-   # Add MongoDB connection string
-   heroku config:set MONGODB_URI='mongodb+srv://user:pass@cluster.mongodb.net/bikehub?retryWrites=true&w=majority'
-   
-   # Add other required variables
-   heroku config:set JWT_SECRET='your_super_secure_minimum_32_character_secret'
-   heroku config:set NODE_ENV='production'
-   heroku config:set CLIENT_URL='https://your-vercel-domain.com'
-   heroku config:set PORT='5000'
-   
-   # Verify all variables
-   heroku config
+   MONGODB_URI=mongodb+srv://bikehub_user:PASSWORD@cluster.mongodb.net/bikehub?retryWrites=true&w=majority
+   JWT_SECRET=your_super_secure_minimum_32_character_secret
+   NODE_ENV=production
+   CLIENT_URL=https://your-vercel-domain.com
+   PORT=5000
    ```
 
 5. **Deploy**
-   ```bash
-   cd server
-   git push heroku main
-   heroku logs --tail  # View deployment logs
-   ```
+   - Click "Deploy" button
+   - Wait for build to complete (~3-5 minutes)
+   - Your backend URL: `https://bikehub-api.onrender.com/api`
 
-6. **Your Backend URL**
-   ```
-   https://your-bikehub-api.herokuapp.com/api
-   ```
+6. **Monitor Deployment**
+   - View logs in Render dashboard
+   - Look for success message
+   - Green checkmark = deployment complete ✅
 
-📖 **For detailed Heroku setup**: See [HEROKU_DEPLOYMENT.md](./HEROKU_DEPLOYMENT.md)
+📖 **For detailed Render setup**: See [RENDER_DEPLOYMENT.md](./RENDER_DEPLOYMENT.md)
 
 ### Database Setup (MongoDB Atlas)
 
@@ -243,10 +239,10 @@ vercel
 
 **Frontend (.env in Vercel)**
 ```env
-VITE_API_URL=https://your-railway-backend.railway.app/api
+VITE_API_URL=https://bikehub-api.onrender.com/api
 ```
 
-**Backend (.env in Railway/Heroku)**
+**Backend (.env in Render)**
 ```env
 MONGODB_URI=mongodb+srv://bikehub_user:your_password@cluster.mongodb.net/bikehub?retryWrites=true&w=majority
 JWT_SECRET=your_minimum_32_character_super_secret_key_here_12345678
