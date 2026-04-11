@@ -172,60 +172,57 @@ vercel
 # Follow prompts and select your project settings
 ```
 
-### Deploy Backend to Heroku/Railway
+### Deploy Backend to Heroku
 
-#### Option A: Railway (Recommended - Easiest)
+#### Complete Heroku Deployment
 
-1. **Push to GitHub** (already done above)
+1. **Install Heroku CLI**
+   ```bash
+   # Windows: Download from https://devcenter.heroku.com/articles/heroku-cli
+   # macOS: brew tap heroku/brew && brew install heroku
+   # Linux: curl https://cli-assets.heroku.com/install.sh | sh
+   
+   heroku --version  # Verify installation
+   ```
 
-2. **Connect Railway**
-   - Go to [Railway.app](https://railway.app)
-   - Click "New Project"
-   - Select "Deploy from GitHub repo"
-   - Choose your repo
-   - Select branch: `main`
+2. **Login to Heroku**
+   ```bash
+   heroku login
+   ```
 
-3. **Configure**
-   - Set root directory: `server/`
-   - Add environment variables:
-     ```
-     MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/bikehub
-     JWT_SECRET=your_super_secure_secret
-     NODE_ENV=production
-     CORS_ORIGIN=https://your-vercel-domain.com
-     PORT=5000
-     ```
+3. **Create Heroku App**
+   ```bash
+   heroku create your-bikehub-api
+   ```
 
-4. **Deploy**
-   - Railway automatically deploys on push
-   - Your API is live at: `https://your-railway-project.railway.app/api`
+4. **Set MongoDB & Config Variables**
+   ```bash
+   # Add MongoDB connection string
+   heroku config:set MONGODB_URI='mongodb+srv://user:pass@cluster.mongodb.net/bikehub?retryWrites=true&w=majority'
+   
+   # Add other required variables
+   heroku config:set JWT_SECRET='your_super_secure_minimum_32_character_secret'
+   heroku config:set NODE_ENV='production'
+   heroku config:set CLIENT_URL='https://your-vercel-domain.com'
+   heroku config:set PORT='5000'
+   
+   # Verify all variables
+   heroku config
+   ```
 
-#### Option B: Heroku
+5. **Deploy**
+   ```bash
+   cd server
+   git push heroku main
+   heroku logs --tail  # View deployment logs
+   ```
 
-```bash
-# Install Heroku CLI
-curl https://cli-assets.heroku.com/install.sh | sh
+6. **Your Backend URL**
+   ```
+   https://your-bikehub-api.herokuapp.com/api
+   ```
 
-# Login
-heroku login
-
-# Create app
-heroku create your-bikehub-api
-
-# Add MongoDB
-heroku config:set MONGODB_URI='mongodb+srv://user:pass@cluster.mongodb.net/bikehub'
-
-# Add other config
-heroku config:set JWT_SECRET='your_secret_key'
-heroku config:set CORS_ORIGIN='https://your-vercel-domain.com'
-heroku config:set NODE_ENV='production'
-
-# Deploy
-git push heroku main
-
-# View logs
-heroku logs --tail
-```
+📖 **For detailed Heroku setup**: See [HEROKU_DEPLOYMENT.md](./HEROKU_DEPLOYMENT.md)
 
 ### Database Setup (MongoDB Atlas)
 
