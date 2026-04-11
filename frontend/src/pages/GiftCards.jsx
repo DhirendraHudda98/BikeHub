@@ -11,7 +11,7 @@ export default function GiftCardPage() {
         <div>
           <GiftCardBalanceChecker />
           
-          <div className="mt-6 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-xl p-6">
+          <div className="mt-6 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-xl p-6">
             <h3 className="font-semibold mb-3 dark:text-white">Gift Card Benefits</h3>
             <ul className="space-y-2 text-sm text-slate-600 dark:text-slate-400">
               <li className="flex items-center gap-2">

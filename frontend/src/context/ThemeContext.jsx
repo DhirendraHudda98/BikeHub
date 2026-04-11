@@ -4,16 +4,34 @@ const ThemeContext = createContext();
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
+  const [isDark, setIsDark] = useState(theme === 'dark');
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
+    const htmlElement = document.documentElement;
+    
+    if (theme === 'dark') {
+      htmlElement.classList.add('dark');
+      htmlElement.setAttribute('data-theme', 'dark');
+      setIsDark(true);
+    } else {
+      htmlElement.classList.remove('dark');
+      htmlElement.setAttribute('data-theme', 'light');
+      setIsDark(false);
+    }
+    
     localStorage.setItem('theme', theme);
   }, [theme]);
 
-  const toggleTheme = () => setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
+  const toggleTheme = () => {
+    setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
+  };
+
+  const setThemeMode = (mode) => {
+    setTheme(mode);
+  };
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, isDark, toggleTheme, setThemeMode }}>
       {children}
     </ThemeContext.Provider>
   );

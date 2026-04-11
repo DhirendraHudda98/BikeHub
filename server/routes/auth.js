@@ -2,11 +2,17 @@ import express from 'express';
 import bcryptjs from 'bcryptjs';
 import User from '../models/User.js';
 import { generateToken, authenticate } from '../middleware/auth.js';
+import {
+  validateRegister,
+  validateLogin,
+  validateProfileUpdate,
+  validateChangePassword,
+} from '../middleware/validation.js';
 
 const router = express.Router();
 
 // Register
-router.post('/register', async (req, res) => {
+router.post('/register', validateRegister, async (req, res) => {
   try {
     const { name, email, password, confirmPassword } = req.body;
 
@@ -34,6 +40,7 @@ router.post('/register', async (req, res) => {
     res.cookie('token', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -44,15 +51,14 @@ router.post('/register', async (req, res) => {
         name: newUser.name,
         email: newUser.email,
       },
-      token,
     });
   } catch (error) {
-    res.status(500).json({ message: 'Registration failed', error: error.message });
+    res.status(500).json({ message: 'Registration failed' });
   }
 });
 
 // Login
-router.post('/login', async (req, res) => {
+router.post('/login', validateLogin, async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -70,6 +76,7 @@ router.post('/login', async (req, res) => {
     res.cookie('token', token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
@@ -81,21 +88,27 @@ router.post('/login', async (req, res) => {
         email: user.email,
         isAdmin: user.isAdmin,
       },
-      token,
     });
   } catch (error) {
-    res.status(500).json({ message: 'Login failed', error: error.message });
+    res.status(500).json({ message: 'Login failed' });
   }
 });
 
 // Logout
 router.post('/logout', (req, res) => {
-  res.clearCookie('token');
+  res.clearCookie('token', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+  });
   res.json({ message: 'Logged out successfully' });
 });
 
 // Get current user
 router.get('/me', authenticate, (req, res) => {
+  if (!req.user) {
+    return res.status(404).json({ message: 'User not found' });
+  }
   res.json({
     user: {
       id: req.user._id,
@@ -109,7 +122,7 @@ router.get('/me', authenticate, (req, res) => {
 });
 
 // Update user profile
-router.put('/profile', authenticate, async (req, res) => {
+router.put('/profile', authenticate, validateProfileUpdate, async (req, res) => {
   try {
     const { name, phone, address } = req.body;
 
@@ -130,12 +143,12 @@ router.put('/profile', authenticate, async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to update profile', error: error.message });
+    res.status(500).json({ message: 'Failed to update profile' });
   }
 });
 
 // Change password
-router.put('/change-password', authenticate, async (req, res) => {
+router.put('/change-password', authenticate, validateChangePassword, async (req, res) => {
   try {
     const { currentPassword, newPassword, confirmPassword } = req.body;
 
@@ -166,7 +179,7 @@ router.put('/change-password', authenticate, async (req, res) => {
 
     res.json({ message: 'Password changed successfully' });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to change password', error: error.message });
+    res.status(500).json({ message: 'Failed to change password' });
   }
 });
 

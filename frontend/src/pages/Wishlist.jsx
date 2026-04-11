@@ -24,12 +24,19 @@ export default function Wishlist() {
           {wishlist.map(bike => (
             <div key={bike._id} className="bg-white rounded-lg shadow-md overflow-hidden">
               {bike.image ? (
-                <img src={bike.image} alt={bike.name} className="w-full h-48 object-cover" />
-              ) : (
-                <div className="w-full h-48 bg-slate-100 flex items-center justify-center">
-                  <Bike className="w-12 h-12 text-slate-300" />
-                </div>
-              )}
+                <img 
+                  src={bike.image} 
+                  alt={bike.name} 
+                  className="w-full h-48 object-cover"
+                  onError={(e) => {
+                    e.target.style.display = 'none';
+                    e.target.nextElementSibling?.classList.remove('hidden');
+                  }}
+                />
+              ) : null}
+              <div className={`w-full h-48 bg-slate-100 flex items-center justify-center ${bike.image ? 'hidden' : ''}`}>
+                <Bike className="w-12 h-12 text-slate-300" />
+              </div>
               <div className="p-4">
                 <h3 className="font-semibold text-lg mb-1">{bike.name}</h3>
                 <p className="text-slate-500 text-sm mb-2">{bike.brand}</p>

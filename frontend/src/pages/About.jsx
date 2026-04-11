@@ -34,12 +34,12 @@ export default function About() {
           <div className="grid md:grid-cols-4 gap-8">
             {[
               { icon: Bike, title: 'Premium Selection', desc: 'Curated collection of top-quality motorcycles from the world\'s best brands.' },
-              { icon: Users, title: 'Expert Team', desc: 'Our team of motorcycle enthusiasts is here to help you find the perfect ride.' },
+              { icon: Users, title: 'Expert Team', desc: 'Our professional team is here to help you find the perfect ride.' },
               { icon: Award, title: 'Quality Assured', desc: 'Every motorcycle goes through rigorous quality checks before reaching you.' },
               { icon: Shield, title: '2-Year Warranty', desc: 'All motorcycles come with a comprehensive 2-year warranty for peace of mind.' },
             ].map(({ icon: Icon, title, desc }) => (
               <div key={title} className="text-center p-6 bg-white rounded-lg shadow-sm">
-                <Icon className="w-12 h-12 mx-auto mb-4 text-blue-600" />
+                <Icon className="w-12 h-12 mx-auto mb-4 text-amber-600" />
                 <h3 className="text-xl font-semibold mb-2">{title}</h3>
                 <p className="text-slate-600 text-sm">{desc}</p>
               </div>

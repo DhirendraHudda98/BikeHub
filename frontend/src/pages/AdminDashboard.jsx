@@ -1,15 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   BarChart3, Users, Package, ShoppingCart, Plus, Edit2, Trash2, 
   Bike, TrendingUp, DollarSign, AlertTriangle, Search, Filter,
   ChevronDown, Eye, Shield, UserX, UserCheck, RefreshCw, Download,
-  Settings, Home, Menu, X, LogOut, Tag, Mail, MessageSquare, Check, Clock, PieChart
+  Settings, Home, Menu, X, LogOut, Tag, Mail, MessageSquare, Check, Clock, PieChart, Sun, Moon, Calendar
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { admin as adminAPI, bikes as bikesAPI } from '../lib/api';
 import SalesReports from '../components/SalesReports';
 import AbandonedCartManager from '../components/AbandonedCartManager';
+import './AdminDashboard.css';
 
 const emptyBikeForm = { 
   name: '', brand: '', price: '', category: 'Sports', description: '', 
@@ -44,6 +45,24 @@ export default function Admin() {
   const [orderFilter, setOrderFilter] = useState('all');
   const [bikeSearch, setBikeSearch] = useState('');
   const [userSearch, setUserSearch] = useState('');
+  const [contactFilter, setContactFilter] = useState('all');
+  const [adminTheme, setAdminTheme] = useState(() => localStorage.getItem('adminTheme') || 'light');
+
+  const snowFlakes = useMemo(
+    () => Array.from({ length: 18 }, (_, i) => ({
+      id: i,
+      left: `${Math.random() * 100}%`,
+      duration: `${8 + Math.random() * 9}s`,
+      delay: `${Math.random() * 6}s`,
+      size: `${2 + Math.random() * 4}px`,
+      opacity: 0.25 + Math.random() * 0.45,
+    })),
+    []
+  );
+
+  useEffect(() => {
+    localStorage.setItem('adminTheme', adminTheme);
+  }, [adminTheme]);
 
   useEffect(() => {
     if (!isAuthenticated) { navigate('/login'); return; }
@@ -176,6 +195,56 @@ export default function Admin() {
     } catch (err) { alert('Update failed: ' + err.message); }
   };
 
+  const isTestRideLead = (contact) =>
+    (contact?.subject || '').toLowerCase().startsWith('test ride request');
+
+  const handleScheduleTestRide = async (contactId) => {
+    try {
+      await adminAPI.updateContact(contactId, {
+        status: 'in-progress',
+        priority: 'high',
+        note: 'Lead scheduled for test ride follow-up.',
+      });
+      fetchContacts();
+    } catch (err) {
+      alert('Failed to schedule lead: ' + err.message);
+    }
+  };
+
+  const exportTestRideLeadsCsv = () => {
+    if (testRideContacts.length === 0) {
+      alert('No test ride leads to export');
+      return;
+    }
+
+    const headers = ['Name', 'Email', 'Phone', 'Subject', 'Status', 'Priority', 'Created At'];
+    const csvRows = [headers.join(',')];
+
+    testRideContacts.forEach((lead) => {
+      const row = [
+        lead.name,
+        lead.email,
+        lead.phone || '',
+        lead.subject || '',
+        lead.status || '',
+        lead.priority || '',
+        lead.createdAt ? new Date(lead.createdAt).toISOString() : '',
+      ].map((value) => `"${String(value).replace(/"/g, '""')}"`);
+
+      csvRows.push(row.join(','));
+    });
+
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `test-ride-leads-${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   if (!isAuthenticated || (user && !user.isAdmin)) return null;
 
   const navigation = [
@@ -222,15 +291,59 @@ export default function Admin() {
 
   const lowStockBikes = bikes.filter(b => (b.stockQuantity || 0) < 5);
 
+  const testRideContacts = contacts.filter((c) => isTestRideLead(c));
+
+  const generalContacts = contacts.filter((c) =>
+    !isTestRideLead(c)
+  );
+
+  const filteredContacts =
+    contactFilter === 'test-ride'
+      ? testRideContacts
+      : contactFilter === 'general'
+        ? generalContacts
+        : contacts;
+
+  const isScheduledLead = (contact) => {
+    if (!isTestRideLead(contact)) return false;
+
+    const hasScheduledNote = Array.isArray(contact.notes)
+      ? contact.notes.some((note) => (note?.text || '').toLowerCase().includes('scheduled'))
+      : false;
+
+    return (
+      (contact.status === 'in-progress' && contact.priority === 'high') ||
+      hasScheduledNote
+    );
+  };
+
   return (
-    <div className="min-h-screen bg-slate-100 flex">
+    <div className={`admin-shell min-h-screen flex relative overflow-hidden ${adminTheme === 'dark' ? 'admin-dark' : 'admin-light'}`}>
+      {adminTheme === 'dark' && (
+        <div className="admin-snow" aria-hidden="true">
+          {snowFlakes.map((flake) => (
+            <span
+              key={flake.id}
+              className="admin-snow-flake"
+              style={{
+                left: flake.left,
+                animationDuration: flake.duration,
+                animationDelay: flake.delay,
+                width: flake.size,
+                height: flake.size,
+                opacity: flake.opacity,
+              }}
+            />
+          ))}
+        </div>
+      )}
       {/* Sidebar */}
-      <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} bg-slate-900 text-white transition-all duration-300 flex flex-col`}>
+      <aside className={`${sidebarOpen ? 'w-64' : 'w-20'} transition-all duration-300 flex flex-col relative z-20 ${adminTheme === 'dark' ? 'bg-slate-900 text-white' : 'bg-white text-slate-900 border-r border-slate-200'}`}>
         <div className="p-4 border-b border-slate-700 flex items-center justify-between">
           {sidebarOpen && <h1 className="text-xl font-bold">Admin Panel</h1>}
           <button 
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-2 hover:bg-slate-800 rounded-lg"
+            className={`p-2 rounded-lg ${adminTheme === 'dark' ? 'hover:bg-slate-800' : 'hover:bg-slate-100'}`}
           >
             {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -244,7 +357,7 @@ export default function Admin() {
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
                 activeSection === item.id 
                   ? 'bg-blue-600 text-white' 
-                  : 'text-slate-300 hover:bg-slate-800'
+                  : adminTheme === 'dark' ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-100'
               }`}
             >
               <item.icon className="w-5 h-5 flex-shrink-0" />
@@ -253,21 +366,23 @@ export default function Admin() {
           ))}
         </nav>
 
-        <div className="p-4 border-t border-slate-700">
+        <div className={`p-4 border-t ${adminTheme === 'dark' ? 'border-slate-700' : 'border-slate-200'}`}>
           {sidebarOpen && (
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center ${adminTheme === 'dark' ? 'bg-blue-600' : 'bg-blue-100 text-blue-700'}`}>
                 <Shield className="w-5 h-5" />
               </div>
               <div>
                 <p className="font-medium text-sm">{user?.name}</p>
-                <p className="text-xs text-slate-400">Administrator</p>
+                <p className={`text-xs ${adminTheme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>Administrator</p>
               </div>
             </div>
           )}
           <button
             onClick={() => { logout(); navigate('/'); }}
-            className={`w-full flex items-center gap-3 px-4 py-2 text-slate-300 hover:bg-slate-800 rounded-lg transition-colors ${!sidebarOpen && 'justify-center'}`}
+            className={`w-full flex items-center gap-3 px-4 py-2 rounded-lg transition-colors ${
+              adminTheme === 'dark' ? 'text-slate-300 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-100'
+            } ${!sidebarOpen && 'justify-center'}`}
           >
             <LogOut className="w-5 h-5" />
             {sidebarOpen && <span>Logout</span>}
@@ -276,25 +391,35 @@ export default function Admin() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto">
+      <main className={`flex-1 overflow-auto relative z-20 ${adminTheme === 'dark' ? 'bg-slate-950 text-slate-100' : 'bg-slate-100 text-slate-900'}`}>
         {/* Header */}
-        <header className="bg-white shadow-sm px-8 py-4 flex justify-between items-center">
+        <header className={`shadow-sm px-8 py-4 flex justify-between items-center ${adminTheme === 'dark' ? 'bg-slate-900 border-b border-slate-800' : 'bg-white'}`}>
           <div>
-            <h1 className="text-2xl font-bold text-slate-800 capitalize">{activeSection}</h1>
-            <p className="text-sm text-slate-500">
+            <h1 className={`text-2xl font-bold capitalize ${adminTheme === 'dark' ? 'text-slate-100' : 'text-slate-800'}`}>{activeSection}</h1>
+            <p className={`text-sm ${adminTheme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>
               {activeSection === 'dashboard' && 'Overview of your business metrics'}
               {activeSection === 'bikes' && 'Manage your product inventory'}
               {activeSection === 'orders' && 'Track and manage customer orders'}
               {activeSection === 'users' && 'View and manage user accounts'}
             </p>
           </div>
-          <button 
-            onClick={fetchData}
-            className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
-          >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setAdminTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${adminTheme === 'dark' ? 'bg-slate-800 hover:bg-slate-700 text-slate-100' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`}
+              title={`Switch to ${adminTheme === 'dark' ? 'light' : 'dark'} mode`}
+            >
+              {adminTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {adminTheme === 'dark' ? 'Light' : 'Dark'}
+            </button>
+            <button 
+              onClick={fetchData}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${adminTheme === 'dark' ? 'bg-slate-800 hover:bg-slate-700 text-slate-100' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`}
+            >
+              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+          </div>
         </header>
 
         <div className="p-8">
@@ -357,7 +482,7 @@ export default function Admin() {
                       <div key={order._id} className="p-4 flex items-center justify-between hover:bg-slate-50">
                         <div>
                           <p className="font-medium">#{order._id?.slice(-8).toUpperCase()}</p>
-                          <p className="text-sm text-slate-500">{order.userId?.name || 'Customer'}</p>
+                          <p className="text-sm text-slate-500">{order.user?.name || 'Customer'}</p>
                         </div>
                         <div className="text-right">
                           <p className="font-bold">₹{(order.totalPrice || order.total)?.toLocaleString('en-IN')}</p>
@@ -388,6 +513,9 @@ export default function Admin() {
                           src={bike.image || '/placeholder.jpg'} 
                           alt={bike.name}
                           className="w-12 h-12 object-cover rounded-lg"
+                          onError={(e) => {
+                            e.target.src = 'https://via.placeholder.com/100x100?text=No+Image';
+                          }}
                         />
                         <div className="flex-1">
                           <p className="font-medium">{bike.name}</p>
@@ -658,6 +786,9 @@ export default function Admin() {
                               src={bike.image || '/placeholder.jpg'} 
                               alt={bike.name}
                               className="w-14 h-14 object-cover rounded-lg"
+                              onError={(e) => {
+                                e.target.src = 'https://via.placeholder.com/100x100?text=No+Image';
+                              }}
                             />
                           </td>
                           <td className="px-6 py-4">
@@ -753,8 +884,8 @@ export default function Admin() {
                             #{order._id?.slice(-8).toUpperCase()}
                           </td>
                           <td className="px-6 py-4">
-                            <p className="font-medium">{order.userId?.name || 'N/A'}</p>
-                            <p className="text-sm text-slate-500">{order.userId?.email}</p>
+                            <p className="font-medium">{order.user?.name || 'N/A'}</p>
+                            <p className="text-sm text-slate-500">{order.user?.email}</p>
                           </td>
                           <td className="px-6 py-4">{order.items?.length || 0} items</td>
                           <td className="px-6 py-4 font-bold">₹{(order.totalPrice || order.total)?.toLocaleString('en-IN')}</td>
@@ -971,7 +1102,48 @@ export default function Admin() {
           {/* Contacts Section */}
           {activeSection === 'contacts' && (
             <div className="space-y-6">
-              <h2 className="text-lg font-bold">Contact Submissions</h2>
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <h2 className="text-lg font-bold">Contact Submissions</h2>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => setContactFilter('all')}
+                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                      contactFilter === 'all'
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    All ({contacts.length})
+                  </button>
+                  <button
+                    onClick={() => setContactFilter('test-ride')}
+                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                      contactFilter === 'test-ride'
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    Test Ride Leads ({testRideContacts.length})
+                  </button>
+                  <button
+                    onClick={() => setContactFilter('general')}
+                    className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                      contactFilter === 'general'
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    General ({generalContacts.length})
+                  </button>
+                  <button
+                    onClick={exportTestRideLeadsCsv}
+                    className="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors bg-emerald-100 text-emerald-700 hover:bg-emerald-200 flex items-center gap-1"
+                    title="Export test ride leads as CSV"
+                  >
+                    <Download className="w-4 h-4" /> Export Test Ride CSV
+                  </button>
+                </div>
+              </div>
 
               <div className="bg-white rounded-xl shadow-sm overflow-hidden">
                 <table className="w-full">
@@ -983,19 +1155,27 @@ export default function Admin() {
                     </tr>
                   </thead>
                   <tbody>
-                    {contacts.map(contact => (
+                    {filteredContacts.map(contact => (
                       <tr key={contact._id} className="border-t hover:bg-slate-50">
                         <td className="px-6 py-4 font-medium">{contact.name}</td>
                         <td className="px-6 py-4 text-slate-600">{contact.email}</td>
                         <td className="px-6 py-4 text-slate-600 max-w-xs truncate">{contact.subject}</td>
                         <td className="px-6 py-4">
-                          <span className={`px-3 py-1 rounded-full text-xs ${
-                            contact.status === 'resolved' ? 'bg-green-100 text-green-700' :
-                            contact.status === 'in-progress' ? 'bg-blue-100 text-blue-700' :
-                            'bg-yellow-100 text-yellow-700'
-                          }`}>
-                            {contact.status || 'pending'}
-                          </span>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className={`px-3 py-1 rounded-full text-xs ${
+                              contact.status === 'resolved' ? 'bg-green-100 text-green-700' :
+                              contact.status === 'in-progress' ? 'bg-blue-100 text-blue-700' :
+                              contact.status === 'closed' ? 'bg-slate-200 text-slate-700' :
+                              'bg-yellow-100 text-yellow-700'
+                            }`}>
+                              {contact.status || 'new'}
+                            </span>
+                            {isScheduledLead(contact) && (
+                              <span className="px-2.5 py-1 rounded-full text-xs bg-emerald-100 text-emerald-700 font-semibold">
+                                Scheduled
+                              </span>
+                            )}
+                          </div>
                         </td>
                         <td className="px-6 py-4 text-sm text-slate-500">
                           {new Date(contact.createdAt).toLocaleDateString()}
@@ -1009,8 +1189,17 @@ export default function Admin() {
                           >
                             <Eye className="w-4 h-4" />
                           </button>
+                          {isTestRideLead(contact) && (
+                            <button
+                              onClick={() => handleScheduleTestRide(contact._id)}
+                              className="p-2 bg-emerald-100 text-emerald-700 rounded-lg hover:bg-emerald-200"
+                              title="Mark as scheduled test ride"
+                            >
+                              <Calendar className="w-4 h-4" />
+                            </button>
+                          )}
                           <select
-                            value={contact.status || 'pending'}
+                            value={contact.status || 'new'}
                             onChange={(e) => {
                               adminAPI.updateContact(contact._id, { status: e.target.value })
                                 .then(() => fetchContacts())
@@ -1018,19 +1207,20 @@ export default function Admin() {
                             }}
                             className="text-sm border rounded-lg px-2 py-1"
                           >
-                            <option value="pending">Pending</option>
+                            <option value="new">New</option>
                             <option value="in-progress">In Progress</option>
                             <option value="resolved">Resolved</option>
+                            <option value="closed">Closed</option>
                           </select>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-                {contacts.length === 0 && (
+                {filteredContacts.length === 0 && (
                   <div className="p-12 text-center">
                     <MessageSquare className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                    <p className="text-slate-500">No contact submissions</p>
+                    <p className="text-slate-500">No submissions in this filter</p>
                   </div>
                 )}
               </div>

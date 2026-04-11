@@ -2,12 +2,10 @@ const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 async function apiCall(endpoint, options = {}) {
   const url = `${API_BASE}${endpoint}`;
-  const token = localStorage.getItem('token');
 
   const config = {
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
     credentials: 'include',

@@ -24,7 +24,7 @@ router.get('/', authenticate, async (req, res) => {
       itemCount: cartItems.length,
     });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch cart', error: error.message });
+    res.status(500).json({ message: 'Failed to fetch cart' });
   }
 });
 
@@ -58,7 +58,7 @@ router.post('/add', authenticate, async (req, res) => {
       cartItem: populatedItem,
     });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to add to cart', error: error.message });
+    res.status(500).json({ message: 'Failed to add to cart' });
   }
 });
 
@@ -83,7 +83,7 @@ router.put('/update/:cartItemId', authenticate, async (req, res) => {
       cartItem,
     });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to update cart', error: error.message });
+    res.status(500).json({ message: 'Failed to update cart' });
   }
 });
 
@@ -93,7 +93,7 @@ router.delete('/remove/:cartItemId', authenticate, async (req, res) => {
     await CartItem.findByIdAndDelete(req.params.cartItemId);
     res.json({ message: 'Item removed from cart' });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to remove from cart', error: error.message });
+    res.status(500).json({ message: 'Failed to remove from cart' });
   }
 });
 
@@ -103,7 +103,7 @@ router.delete('/clear', authenticate, async (req, res) => {
     await CartItem.deleteMany({ userId: req.userId });
     res.json({ message: 'Cart cleared' });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to clear cart', error: error.message });
+    res.status(500).json({ message: 'Failed to clear cart' });
   }
 });
 

@@ -3,11 +3,16 @@ import Bike from '../models/Bike.js';
 import Order from '../models/Order.js';
 import User from '../models/User.js';
 import { authenticate, isAdmin } from '../middleware/auth.js';
+import {
+  validateAdminBikePayload,
+  validateAdminUserUpdate,
+  validateAdminOrderStatusUpdate,
+} from '../middleware/validation.js';
 
 const router = express.Router();
 
 // Add bike (admin only)
-router.post('/bikes/add', authenticate, isAdmin, async (req, res) => {
+router.post('/bikes/add', authenticate, isAdmin, validateAdminBikePayload, async (req, res) => {
   try {
     const newBike = new Bike(req.body);
     await newBike.save();
@@ -16,12 +21,12 @@ router.post('/bikes/add', authenticate, isAdmin, async (req, res) => {
       bike: newBike,
     });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to add bike', error: error.message });
+    res.status(500).json({ message: 'Failed to add bike' });
   }
 });
 
 // Update bike (admin only)
-router.put('/bikes/:bikeId', authenticate, isAdmin, async (req, res) => {
+router.put('/bikes/:bikeId', authenticate, isAdmin, validateAdminBikePayload, async (req, res) => {
   try {
     const bike = await Bike.findByIdAndUpdate(
       req.params.bikeId,
@@ -38,7 +43,7 @@ router.put('/bikes/:bikeId', authenticate, isAdmin, async (req, res) => {
       bike,
     });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to update bike', error: error.message });
+    res.status(500).json({ message: 'Failed to update bike' });
   }
 });
 
@@ -53,7 +58,7 @@ router.delete('/bikes/:bikeId', authenticate, isAdmin, async (req, res) => {
 
     res.json({ message: 'Bike deleted successfully' });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to delete bike', error: error.message });
+    res.status(500).json({ message: 'Failed to delete bike' });
   }
 });
 
@@ -66,7 +71,7 @@ router.get('/orders', authenticate, isAdmin, async (req, res) => {
       .sort({ createdAt: -1 });
     res.json(orders);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch orders', error: error.message });
+    res.status(500).json({ message: 'Failed to fetch orders' });
   }
 });
 
@@ -81,7 +86,7 @@ router.get('/stats', authenticate, isAdmin, async (req, res) => {
     ]);
 
     const recentOrders = await Order.find()
-      .populate('userId', 'name email')
+      .populate('user', 'name email')
       .sort({ createdAt: -1 })
       .limit(5);
 
@@ -108,7 +113,7 @@ router.get('/stats', authenticate, isAdmin, async (req, res) => {
     // Sales by category
     const salesByCategory = await Order.aggregate([
       { $unwind: '$items' },
-      { $lookup: { from: 'bikes', localField: 'items.bikeId', foreignField: '_id', as: 'bike' } },
+      { $lookup: { from: 'bikes', localField: 'items.bike', foreignField: '_id', as: 'bike' } },
       { $unwind: '$bike' },
       {
         $group: {
@@ -131,7 +136,7 @@ router.get('/stats', authenticate, isAdmin, async (req, res) => {
       salesByCategory,
     });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch stats', error: error.message });
+    res.status(500).json({ message: 'Failed to fetch stats' });
   }
 });
 
@@ -143,12 +148,12 @@ router.get('/users', authenticate, isAdmin, async (req, res) => {
       .sort({ createdAt: -1 });
     res.json(users);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch users', error: error.message });
+    res.status(500).json({ message: 'Failed to fetch users' });
   }
 });
 
 // Update user (admin only)
-router.put('/users/:userId', authenticate, isAdmin, async (req, res) => {
+router.put('/users/:userId', authenticate, isAdmin, validateAdminUserUpdate, async (req, res) => {
   try {
     const { isAdmin: makeAdmin } = req.body;
     const user = await User.findByIdAndUpdate(
@@ -163,19 +168,19 @@ router.put('/users/:userId', authenticate, isAdmin, async (req, res) => {
 
     res.json({ message: 'User updated successfully', user });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to update user', error: error.message });
+    res.status(500).json({ message: 'Failed to update user' });
   }
 });
 
 // Update order status (admin only)
-router.put('/orders/:orderId/status', authenticate, isAdmin, async (req, res) => {
+router.put('/orders/:orderId/status', authenticate, isAdmin, validateAdminOrderStatusUpdate, async (req, res) => {
   try {
     const { status } = req.body;
     const order = await Order.findByIdAndUpdate(
       req.params.orderId,
       { status, updatedAt: new Date() },
       { new: true }
-    ).populate('userId', 'name email');
+    ).populate('user', 'name email');
 
     if (!order) {
       return res.status(404).json({ message: 'Order not found' });
@@ -183,7 +188,7 @@ router.put('/orders/:orderId/status', authenticate, isAdmin, async (req, res) =>
 
     res.json({ message: 'Order status updated', order });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to update order status', error: error.message });
+    res.status(500).json({ message: 'Failed to update order status' });
   }
 });
 

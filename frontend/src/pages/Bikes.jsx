@@ -368,12 +368,19 @@ export default function Bikes() {
 
                     <Link to={`/bikes/${bike._id}`} className="flex-1 flex flex-col">
                       {bike.image ? (
-                        <img src={bike.image} alt={bike.name} className="w-full h-48 object-cover" />
-                      ) : (
-                        <div className="w-full h-48 bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
-                          <Bike className="w-16 h-16 text-slate-300 dark:text-slate-500" />
-                        </div>
-                      )}
+                        <img 
+                          src={bike.image} 
+                          alt={bike.name} 
+                          className="w-full h-48 object-cover"
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                            e.target.nextElementSibling?.classList.remove('hidden');
+                          }}
+                        />
+                      ) : null}
+                      <div className={`w-full h-48 bg-slate-100 dark:bg-slate-700 flex items-center justify-center ${bike.image ? 'hidden' : ''}`}>
+                        <Bike className="w-16 h-16 text-slate-300 dark:text-slate-500" />
+                      </div>
                       <div className="p-4 flex flex-col flex-1">
                         <div className="flex-1">
                           <h3 className="font-semibold text-lg mb-1 dark:text-white">{bike.name}</h3>

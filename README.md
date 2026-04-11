@@ -2,9 +2,9 @@
 
 ## 🚀 Project Overview
 
-BikeHub is a **complete, production-ready e-commerce platform** for a modern bike showroom. Built with a complete redesign from Next.js/TypeScript to **React 18 + Vite** with **pure JavaScript**, featuring a powerful Express.js backend and MongoDB database.
+BikeHub is a **complete, production-ready e-commerce platform** for a modern bike showroom. Built with **React 18 + Vite** frontend and **Express.js + MongoDB** backend, featuring a sleek modern UI with dark/light theme support, smooth animations, and a comprehensive feature set.
 
-This is **NOT** a mock project - it's a fully-functional, professionally-structured application ready for real-world deployment.
+This is a **fully-functional, professionally-structured application** ready for real-world deployment on **Vercel** and cloud platforms.
 
 ## ✨ Key Highlights
 
@@ -98,15 +98,15 @@ MongoDB (local or MongoDB Atlas)
 ```bash
 cd server
 npm install
-cp .env.example .env.local
+cp .env.example .env
 
-# Configure .env.local
-MONGODB_URI=mongodb://localhost:27017/bike-showroom
+# Configure .env
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-name>.mongodb.net/bikehub?retryWrites=true&w=majority&appName=BikeHub
 JWT_SECRET=your_secret_key
 PORT=5000
 CLIENT_URL=http://localhost:5173
 
-npm run server:dev
+npm run dev
 ```
 
 ### Frontend Setup
@@ -126,7 +126,180 @@ npm run dev
 - Frontend: http://localhost:5173
 - Backend API: http://localhost:5000/api
 
-## 📖 Documentation
+## � Production Deployment Guide
+
+### Deploy Frontend to Vercel
+
+#### Option 1: Using Vercel Dashboard (Recommended)
+
+1. **Push to GitHub**
+   ```bash
+   git add .
+   git commit -m "Ready for production"
+   git push origin main
+   ```
+
+2. **Connect to Vercel**
+   - Go to [Vercel Dashboard](https://vercel.com)
+   - Click "New Project"
+   - Select your GitHub repository
+   - Configuration:
+     - **Framework Preset**: Vite
+     - **Root Directory**: `frontend/`
+     - **Build Command**: `npm run build`
+     - **Output Directory**: `dist`
+
+3. **Add Environment Variables**
+   - In Vercel Settings → Environment Variables
+   - Add: `VITE_API_URL=https://your-backend-api.com/api`
+
+4. **Deploy**
+   - Click Deploy
+   - Your frontend is live! 🎉
+
+#### Option 2: Using Vercel CLI
+
+```bash
+# Install Vercel CLI
+npm install -g vercel
+
+# Navigate to frontend
+cd frontend
+
+# Deploy
+vercel
+
+# Follow prompts and select your project settings
+```
+
+### Deploy Backend to Heroku/Railway
+
+#### Option A: Railway (Recommended - Easiest)
+
+1. **Push to GitHub** (already done above)
+
+2. **Connect Railway**
+   - Go to [Railway.app](https://railway.app)
+   - Click "New Project"
+   - Select "Deploy from GitHub repo"
+   - Choose your repo
+   - Select branch: `main`
+
+3. **Configure**
+   - Set root directory: `server/`
+   - Add environment variables:
+     ```
+     MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/bikehub
+     JWT_SECRET=your_super_secure_secret
+     NODE_ENV=production
+     CORS_ORIGIN=https://your-vercel-domain.com
+     PORT=5000
+     ```
+
+4. **Deploy**
+   - Railway automatically deploys on push
+   - Your API is live at: `https://your-railway-project.railway.app/api`
+
+#### Option B: Heroku
+
+```bash
+# Install Heroku CLI
+curl https://cli-assets.heroku.com/install.sh | sh
+
+# Login
+heroku login
+
+# Create app
+heroku create your-bikehub-api
+
+# Add MongoDB
+heroku config:set MONGODB_URI='mongodb+srv://user:pass@cluster.mongodb.net/bikehub'
+
+# Add other config
+heroku config:set JWT_SECRET='your_secret_key'
+heroku config:set CORS_ORIGIN='https://your-vercel-domain.com'
+heroku config:set NODE_ENV='production'
+
+# Deploy
+git push heroku main
+
+# View logs
+heroku logs --tail
+```
+
+### Database Setup (MongoDB Atlas)
+
+1. Create account at [MongoDB Atlas](https://www.mongodb.com/cloud/atlas)
+2. Create a free cluster
+3. Create database user:
+   - **Username**: bikehub_user
+   - **Password**: (strong password - save this!)
+4. Get connection string:
+   - Click "Connect" → "Connect your application"
+   - Copy connection string
+   - Format: `mongodb+srv://bikehub_user:password@cluster.mongodb.net/bikehub?retryWrites=true&w=majority`
+5. Whitelist IP addresses:
+   - Add Vercel IP ranges (or allow all for now, restrict later)
+   - Add Railway/Heroku IP ranges
+
+### Environment Variables Checklist
+
+**Frontend (.env in Vercel)**
+```env
+VITE_API_URL=https://your-railway-backend.railway.app/api
+```
+
+**Backend (.env in Railway/Heroku)**
+```env
+MONGODB_URI=mongodb+srv://bikehub_user:your_password@cluster.mongodb.net/bikehub?retryWrites=true&w=majority
+JWT_SECRET=your_minimum_32_character_super_secret_key_here_12345678
+NODE_ENV=production
+CORS_ORIGIN=https://your-vercel-frontend.vercel.app
+PORT=5000
+```
+
+### Update Frontend API URL
+
+After backend deployment, update your frontend:
+
+1. Get your backend URL (from Railway/Heroku)
+2. In Vercel Dashboard → Settings → Environment Variables
+3. Update: `VITE_API_URL=https://your-api-url.com/api`
+4. Redeploy frontend
+
+### Testing Production Deployment
+
+```bash
+# Test backend API
+curl https://your-api-url.com/api/bikes
+
+# Test frontend
+# Visit https://your-frontend.vercel.app
+```
+
+### Troubleshooting Deployment
+
+**Frontend not loading**
+- Clear browser cache
+- Check Vercel build logs
+- Verify `VITE_API_URL` is correct
+
+**API connection errors**
+- Verify backend URL in frontend `.env`
+- Check CORS_ORIGIN in backend matches frontend URL
+- Ensure MongoDB connection string is correct
+
+**Database connection fails**
+- Verify MongoDB connection string
+- Check IP whitelist in MongoDB Atlas
+- Test connection string locally first
+
+**Build fails**
+- Check build logs (Vercel/Railway dashboard)
+- Ensure all dependencies are installed
+- Verify Node version compatibility
+
+## �📖 Documentation
 
 ### Comprehensive Guides
 - **SETUP_GUIDE.md** - Complete setup instructions, environment variables, database models

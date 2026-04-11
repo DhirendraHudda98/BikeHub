@@ -15,7 +15,7 @@ export default function EMICalculator({ price }) {
   const tenureOptions = [3, 6, 9, 12, 18, 24, 36];
 
   return (
-    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-slate-800 dark:to-slate-700 p-6 rounded-xl">
+    <div className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-slate-800 dark:to-slate-700 p-6 rounded-xl">
       <div className="flex items-center gap-2 mb-4">
         <Calculator className="w-5 h-5 text-blue-600 dark:text-blue-400" />
         <h3 className="font-semibold text-lg dark:text-white">EMI Calculator</h3>

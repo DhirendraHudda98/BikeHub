@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Facebook, Twitter, Instagram } from 'lucide-react';
+import { Instagram } from 'lucide-react';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -11,7 +11,7 @@ export default function Footer() {
         <div className="grid md:grid-cols-4 gap-8 mb-8">
           {/* Company */}
           <div>
-            <h3 className="text-xl font-bold mb-4 text-blue-400">BikeHub</h3>
+            <h3 className="text-xl font-bold mb-4 text-amber-500">BikeHub</h3>
             <p className="text-slate-400 dark:text-slate-500">
               Your premier destination for quality bikes and cycling gear.
             </p>
@@ -42,13 +42,7 @@ export default function Footer() {
           <div>
             <h4 className="font-semibold mb-4">Follow Us</h4>
             <div className="flex gap-4">
-              <a href="#" className="text-slate-400 dark:text-slate-500 hover:text-white transition-colors" aria-label="Facebook">
-                <Facebook className="w-6 h-6" />
-              </a>
-              <a href="#" className="text-slate-400 dark:text-slate-500 hover:text-white transition-colors" aria-label="Twitter">
-                <Twitter className="w-6 h-6" />
-              </a>
-              <a href="#" className="text-slate-400 dark:text-slate-500 hover:text-white transition-colors" aria-label="Instagram">
+              <a href="https://www.instagram.com/dhirendrahuddaa/" target="_blank" rel="noopener noreferrer" className="text-slate-400 dark:text-slate-500 hover:text-white transition-colors" aria-label="Instagram">
                 <Instagram className="w-6 h-6" />
               </a>
             </div>
@@ -60,7 +54,7 @@ export default function Footer() {
             &copy; {currentYear} BikeHub. All rights reserved.
           </p>
           <p className="text-slate-400 dark:text-slate-500 text-sm mt-4 md:mt-0">
-            Made with ❤️ for bike enthusiasts
+            Made with ❤️ by BikeHub
           </p>
         </div>
       </div>

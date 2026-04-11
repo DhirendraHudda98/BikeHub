@@ -41,7 +41,7 @@ router.get('/', async (req, res) => {
     const bikes = await Bike.find(filter).sort(sortOption);
     res.json(bikes);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch bikes', error: error.message });
+    res.status(500).json({ message: 'Failed to fetch bikes' });
   }
 });
 
@@ -54,7 +54,7 @@ router.get('/:id', async (req, res) => {
     }
     res.json(bike);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch bike', error: error.message });
+    res.status(500).json({ message: 'Failed to fetch bike' });
   }
 });
 
@@ -64,7 +64,7 @@ router.get('/categories/all', async (req, res) => {
     const categories = await Bike.distinct('category');
     res.json(categories);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch categories', error: error.message });
+    res.status(500).json({ message: 'Failed to fetch categories' });
   }
 });
 
@@ -74,7 +74,7 @@ router.get('/brands/all', async (req, res) => {
     const brands = await Bike.distinct('brand');
     res.json(brands);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch brands', error: error.message });
+    res.status(500).json({ message: 'Failed to fetch brands' });
   }
 });
 

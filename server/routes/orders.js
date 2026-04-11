@@ -3,12 +3,16 @@ import Order from '../models/Order.js';
 import CartItem from '../models/CartItem.js';
 import Bike from '../models/Bike.js';
 import Coupon from '../models/Coupon.js';
-import { authenticate } from '../middleware/auth.js';
+import { authenticate, isAdmin } from '../middleware/auth.js';
+import {
+  validateCreateOrder,
+  validateAdminOrderStatusUpdate,
+} from '../middleware/validation.js';
 
 const router = express.Router();
 
 // Create order
-router.post('/create', authenticate, async (req, res) => {
+router.post('/create', authenticate, validateCreateOrder, async (req, res) => {
   try {
     const { shippingAddress, paymentMethod, couponCode } = req.body;
 
@@ -82,7 +86,7 @@ router.post('/create', authenticate, async (req, res) => {
       order,
     });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to create order', error: error.message });
+    res.status(500).json({ message: 'Failed to create order' });
   }
 });
 
@@ -94,7 +98,7 @@ router.get('/', authenticate, async (req, res) => {
       .sort({ createdAt: -1 });
     res.json(orders);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch orders', error: error.message });
+    res.status(500).json({ message: 'Failed to fetch orders' });
   }
 });
 
@@ -115,7 +119,7 @@ router.get('/:orderId', authenticate, async (req, res) => {
 
     res.json(order);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch order', error: error.message });
+    res.status(500).json({ message: 'Failed to fetch order' });
   }
 });
 
@@ -142,7 +146,7 @@ router.post('/:orderId/reorder', authenticate, async (req, res) => {
 
     res.json({ message: 'Items added to cart' });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to reorder', error: error.message });
+    res.status(500).json({ message: 'Failed to reorder' });
   }
 });
 
@@ -171,12 +175,12 @@ router.post('/:orderId/cancel', authenticate, async (req, res) => {
 
     res.json({ message: 'Order cancelled', order });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to cancel order', error: error.message });
+    res.status(500).json({ message: 'Failed to cancel order' });
   }
 });
 
 // Update order status (for admins)
-router.put('/:orderId/status', authenticate, async (req, res) => {
+router.put('/:orderId/status', authenticate, isAdmin, validateAdminOrderStatusUpdate, async (req, res) => {
   try {
     const { status, trackingNumber, carrier } = req.body;
 
@@ -195,7 +199,7 @@ router.put('/:orderId/status', authenticate, async (req, res) => {
       order,
     });
   } catch (error) {
-    res.status(500).json({ message: 'Failed to update order', error: error.message });
+    res.status(500).json({ message: 'Failed to update order' });
   }
 });
 

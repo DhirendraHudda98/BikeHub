@@ -346,6 +346,9 @@ export default function Dashboard() {
                             <div key={idx} className="flex items-center gap-4 p-3 bg-slate-50 rounded-lg">
                               <img
                                 src={item.bike?.image || item.image || '/placeholder.jpg'}
+                                onError={(e) => {
+                                  e.target.src = 'https://via.placeholder.com/400x300?text=No+Image';
+                                }}
                                 alt={item.bike?.name || item.name}
                                 className="w-16 h-16 object-cover rounded-lg"
                               />
@@ -398,6 +401,9 @@ export default function Dashboard() {
                         <Link to={`/bikes/${bike._id}`}>
                           <img
                             src={bike.image || '/placeholder.jpg'}
+                            onError={(e) => {
+                              e.target.src = 'https://via.placeholder.com/400x300?text=No+Image';
+                            }}
                             alt={bike.name}
                             className="w-24 h-24 object-cover rounded-lg"
                           />

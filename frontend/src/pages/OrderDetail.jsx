@@ -259,6 +259,9 @@ export default function OrderDetail() {
                   src={item.image || item.bike?.image || '/placeholder-bike.png'}
                   alt={item.name || item.bike?.name}
                   className="w-20 h-20 object-cover rounded-lg"
+                  onError={(e) => {
+                    e.target.src = 'https://via.placeholder.com/150x150?text=No+Image';
+                  }}
                 />
                 <div className="flex-1">
                   <Link 

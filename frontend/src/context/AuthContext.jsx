@@ -9,12 +9,7 @@ export function AuthProvider({ children }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      checkAuth();
-    } else {
-      setIsLoading(false);
-    }
+    checkAuth();
   }, []);
 
   const checkAuth = async () => {
@@ -23,10 +18,12 @@ export function AuthProvider({ children }) {
       if (response.user) {
         setUser(response.user);
         setIsAuthenticated(true);
+      } else {
+        setUser(null);
+        setIsAuthenticated(false);
       }
     } catch {
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
+      setUser(null);
       setIsAuthenticated(false);
     } finally {
       setIsLoading(false);
@@ -37,10 +34,6 @@ export function AuthProvider({ children }) {
     const response = await authAPI.login({ email, password });
     setUser(response.user);
     setIsAuthenticated(true);
-    if (response.token) {
-      localStorage.setItem('token', response.token);
-      localStorage.setItem('user', JSON.stringify(response.user));
-    }
     return response;
   }, []);
 
@@ -48,10 +41,6 @@ export function AuthProvider({ children }) {
     const response = await authAPI.register({ name, email, password, confirmPassword });
     setUser(response.user);
     setIsAuthenticated(true);
-    if (response.token) {
-      localStorage.setItem('token', response.token);
-      localStorage.setItem('user', JSON.stringify(response.user));
-    }
     return response;
   }, []);
 
@@ -63,14 +52,11 @@ export function AuthProvider({ children }) {
     }
     setUser(null);
     setIsAuthenticated(false);
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
   }, []);
 
   const updateProfile = useCallback(async (profileData) => {
     const response = await authAPI.updateProfile(profileData);
     setUser(response.user);
-    localStorage.setItem('user', JSON.stringify(response.user));
     return response;
   }, []);
 

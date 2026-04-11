@@ -34,7 +34,7 @@ export default function NewsletterModal({ isOpen, onClose }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="bg-white dark:bg-slate-800 rounded-2xl max-w-md w-full overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-300">
         {/* Header with gradient */}
-        <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-6 text-white relative">
+        <div className="bg-gradient-to-r from-amber-600 to-amber-700 p-6 text-white relative">
           <button
             onClick={onClose}
             className="absolute top-4 right-4 text-white/80 hover:text-white"
@@ -43,7 +43,7 @@ export default function NewsletterModal({ isOpen, onClose }) {
           </button>
           <Gift className="w-12 h-12 mb-4" />
           <h2 className="text-2xl font-bold mb-2">Get 10% Off!</h2>
-          <p className="text-blue-100">
+          <p className="text-amber-100">
             Subscribe to our newsletter and receive exclusive deals, new arrivals, and cycling tips.
           </p>
         </div>
@@ -73,7 +73,7 @@ export default function NewsletterModal({ isOpen, onClose }) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email"
-                  className="w-full pl-10 pr-4 py-3 border dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                  className="w-full pl-10 pr-4 py-3 border dark:border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 dark:bg-slate-700 dark:text-white"
                   required
                 />
               </div>
@@ -81,7 +81,7 @@ export default function NewsletterModal({ isOpen, onClose }) {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                className="w-full py-3 bg-gradient-to-r from-amber-600 to-amber-700 text-white rounded-lg font-semibold hover:from-amber-700 hover:to-amber-800 disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isSubmitting ? (
                   <>
@@ -126,11 +126,11 @@ export function NewsletterSection() {
   };
 
   return (
-    <section className="py-16 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+    <section className="py-16 bg-gradient-to-r from-gray-50 to-slate-100 text-slate-900">
       <div className="max-w-4xl mx-auto text-center px-4">
-        <Mail className="w-12 h-12 mx-auto mb-4 opacity-80" />
-        <h2 className="text-3xl font-bold mb-4">Stay in the Loop</h2>
-        <p className="text-blue-100 mb-8 max-w-xl mx-auto">
+        <Mail className="w-12 h-12 mx-auto mb-4 opacity-80 text-amber-600" />
+        <h2 className="text-3xl font-bold mb-4 text-slate-900">Stay in the Loop</h2>
+        <p className="text-slate-700 mb-8 max-w-xl mx-auto">
           Subscribe to get exclusive deals, early access to new bikes, and cycling tips delivered to your inbox.
         </p>
 
@@ -147,7 +147,7 @@ export function NewsletterSection() {
           <button
             type="submit"
             disabled={status === 'loading'}
-            className="px-6 py-3 bg-white text-blue-600 rounded-lg font-semibold hover:bg-blue-50 disabled:opacity-50 flex items-center justify-center gap-2"
+            className="px-6 py-3 bg-amber-600 text-white rounded-lg font-semibold hover:bg-amber-700 disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {status === 'loading' ? (
               <Loader className="w-5 h-5 animate-spin" />
@@ -158,7 +158,7 @@ export function NewsletterSection() {
         </form>
 
         {message && (
-          <p className={`mt-4 text-sm ${status === 'error' ? 'text-red-200' : 'text-green-200'}`}>
+          <p className={`mt-4 text-sm ${status === 'error' ? 'text-red-600' : 'text-green-600'}`}>
             {message}
           </p>
         )}

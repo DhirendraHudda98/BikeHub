@@ -207,6 +207,9 @@ export default function Compare() {
                         src={bike.image || '/placeholder-bike.png'}
                         alt={bike.name}
                         className="w-32 h-24 object-cover mx-auto rounded-lg mb-2"
+                        onError={(e) => {
+                          e.target.src = 'https://via.placeholder.com/300x200?text=No+Image';
+                        }}
                       />
                       <h3 className="font-semibold text-lg hover:text-blue-600">{bike.name}</h3>
                     </Link>

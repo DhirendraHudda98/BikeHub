@@ -37,12 +37,19 @@ export default function Cart() {
               {items.map(item => (
                 <div key={item._id} className="p-6 border-b last:border-b-0 flex flex-col sm:flex-row gap-4">
                   {item.bikeId?.image ? (
-                    <img src={item.bikeId.image} alt={item.bikeId.name} className="w-24 h-24 object-cover rounded-lg flex-shrink-0" />
-                  ) : (
-                    <div className="w-24 h-24 bg-slate-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                      <Bike className="w-8 h-8 text-slate-300" />
-                    </div>
-                  )}
+                    <img 
+                      src={item.bikeId.image} 
+                      alt={item.bikeId.name} 
+                      className="w-24 h-24 object-cover rounded-lg flex-shrink-0"
+                      onError={(e) => {
+                        e.target.style.display = 'none';
+                        e.target.nextElementSibling?.classList.remove('hidden');
+                      }}
+                    />
+                  ) : null}
+                  <div className={`w-24 h-24 bg-slate-100 rounded-lg flex items-center justify-center flex-shrink-0 ${item.bikeId?.image ? 'hidden' : ''}`}>
+                    <Bike className="w-8 h-8 text-slate-300" />
+                  </div>
 
                   <div className="flex-1">
                     <h3 className="font-semibold text-lg">{item.bikeId?.name || 'Unknown Bike'}</h3>

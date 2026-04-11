@@ -28,7 +28,7 @@ router.get('/', async (req, res) => {
       .sort({ rating: -1 });
     res.json(shops);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch shops', error: error.message });
+    res.status(500).json({ message: 'Failed to fetch shops' });
   }
 });
 
@@ -56,7 +56,7 @@ router.get('/by-bike/:bikeId', async (req, res) => {
 
     res.json(result);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch shops for this bike', error: error.message });
+    res.status(500).json({ message: 'Failed to fetch shops for this bike' });
   }
 });
 
@@ -70,7 +70,7 @@ router.get('/:id', async (req, res) => {
     }
     res.json(shop);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch shop', error: error.message });
+    res.status(500).json({ message: 'Failed to fetch shop' });
   }
 });
 
@@ -80,7 +80,7 @@ router.get('/meta/cities', async (req, res) => {
     const cities = await NearbyShop.distinct('city', { isActive: true });
     res.json(cities);
   } catch (error) {
-    res.status(500).json({ message: 'Failed to fetch cities', error: error.message });
+    res.status(500).json({ message: 'Failed to fetch cities' });
   }
 });
 

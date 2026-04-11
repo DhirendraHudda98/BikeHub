@@ -1,0 +1,84 @@
+.admin-shell.admin-light {
+  background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 48%, #e0f2fe 100%);
+}
+
+.admin-shell.admin-dark {
+  background: radial-gradient(circle at 15% 20%, #13213f 0%, #0b1228 45%, #050814 100%);
+}
+
+.admin-shell.admin-dark .bg-white {
+  background-color: #0f172a !important;
+  color: #e2e8f0;
+}
+
+.admin-shell.admin-dark .bg-slate-50 {
+  background-color: #111827 !important;
+}
+
+.admin-shell.admin-dark .border,
+.admin-shell.admin-dark .border-b,
+.admin-shell.admin-dark .border-t,
+.admin-shell.admin-dark .border-slate-100,
+.admin-shell.admin-dark .border-slate-200,
+.admin-shell.admin-dark .border-slate-300 {
+  border-color: #1f2937 !important;
+}
+
+.admin-shell.admin-dark .text-slate-300,
+.admin-shell.admin-dark .text-slate-400,
+.admin-shell.admin-dark .text-slate-500,
+.admin-shell.admin-dark .text-slate-600,
+.admin-shell.admin-dark .text-slate-700,
+.admin-shell.admin-dark .text-slate-800 {
+  color: #cbd5e1 !important;
+}
+
+.admin-shell.admin-dark input,
+.admin-shell.admin-dark select,
+.admin-shell.admin-dark textarea {
+  background-color: #0b1228;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+.admin-shell.admin-dark tr:hover,
+.admin-shell.admin-dark .hover\:bg-slate-50:hover {
+  background-color: #1e293b !important;
+}
+
+.admin-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 10;
+}
+
+.admin-snow-flake {
+  position: absolute;
+  top: -10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+  animation-name: adminSnowFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes adminSnowFall {
+  0% {
+    transform: translateY(-10px) translateX(0);
+  }
+  50% {
+    transform: translateY(52vh) translateX(10px);
+  }
+  100% {
+    transform: translateY(105vh) translateX(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-snow-flake {
+    animation: none;
+  }
+}
